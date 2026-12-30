@@ -1,0 +1,35 @@
+[project]
+name = "media-analysis-motor"
+version = "0.1.0"
+description = "Looks at camera videos and listens to them and to uploaded sounds, for Vlamaz Motion."
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+license = { text = "SEE LICENSE IN ../LICENSE" }
+dependencies = [
+    "numpy>=1.26,<3",
+    "opencv-python-headless>=4.10,<5",
+]
+
+[project.optional-dependencies]
+# the voice analysis behind "Adapt camera" (large: speech models and numeric libraries)
+audio = [
+    "librosa>=0.10,<0.12",
+    "faster-whisper>=1.1,<2",
+    "huggingface-hub>=0.26",
+]
+
+[project.scripts]
+media-motor = "motor.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/motor"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

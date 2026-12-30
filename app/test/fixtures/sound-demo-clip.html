@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Sound demo: binary search</title></head>
+<body>
+<script>
+// The moments of the demo, in seconds of its 22.9 s. The picture and the sound read the same markers.
+const AT = { zoom: 0.43, scene: 3.21, book: 3.54, flip1: 3.68, flip2: 5.06, flip3: 6.06, flip4: 7.05, rattle: 7.43, mid: 8.78, discard: 10.21, found: 13.45,
+  halve1: 14.16, halve2: 14.83, halve3: 15.3, halve4: 15.67, impact: 17.61, typing: 18.43, line1: 19.16, line2: 20.33, line3: 21.43, line4: 22.17 };
+const M = {};
+for (const k in AT) M[k] = AT[k] / 22.9;
+const ev = (id, type, more) => Object.assign({ id, type, at: id }, more);
+
+Motion.scene({
+  duration: 22.9,
+  markers: M,
+  events: [
+    ev("zoom", "move", { intensity: 0.6 }),
+    ev("scene", "transition", { intensity: 0.7 }),
+    ev("book", "land", { material: "paper", intensity: 0.8, priority: 8, x: 0.55 }),
+    ev("flip1", "transform", { intensity: 0.5, groupId: "pages" }),
+    ev("flip2", "transform", { intensity: 0.5, groupId: "pages" }),
+    ev("flip3", "transform", { intensity: 0.5, groupId: "pages" }),
+    ev("flip4", "transform", { intensity: 0.5, groupId: "pages" }),
+    ev("rattle", "uncertainty", { intensity: 0.6 }),
+    ev("mid", "focus", { intensity: 0.7, x: 0.5 }),
+    ev("discard", "reject", { intensity: 0.8, x: 0.25 }),
+    ev("found", "resolution", { intensity: 0.9, priority: 10, x: 0.72 }),
+    ev("halve1", "iterate", { groupId: "halving", rhythm: true }),
+    ev("halve2", "iterate", { groupId: "halving", rhythm: true }),
+    ev("halve3", "iterate", { groupId: "halving", rhythm: true }),
+    ev("halve4", "iterate", { groupId: "halving", rhythm: true }),
+    ev("impact", "land", { material: "book", intensity: 0.9, priority: 8 }),
+    ev("typing", "typing", { intensity: 0.7 }),
+    ev("line1", "focus", { intensity: 0.6 }),
+    ev("line2", "focus", { intensity: 0.6 }),
+    ev("line3", "focus", { intensity: 0.6 }),
+    ev("line4", "focus", { intensity: 0.6 })
+  ],
+  props: { title: "Binary search", words: [2, 5, 8, 11, 14, 17, 23, 31, 42], code: ["lo, hi = 0, n - 1", "while lo <= hi:", "  mid = (lo + hi) // 2", "  lo, hi = half(mid)"] },
+  setup(ctx) {
+    const make = (css, text) => {
+      const el = document.createElement("div");
+      el.style.cssText = "position:absolute;box-sizing:border-box;" + css;
+      if (text !== undefined) el.textContent = text;
+      ctx.root.appendChild(el);
+      return el;
+    };
+    const p = ctx.props;
+    const title = make("left:120px;top:90px;font:700 96px var(--font-heading);color:var(--text)", p.title);
+    const book = make("left:780px;top:260px;width:360px;height:250px;border-radius:18px;background:var(--surface);border:8px solid var(--accent)");
+    const page = make("left:962px;top:276px;width:160px;height:218px;background:var(--text);transform-origin:0 50%");
+    const cells = p.words.map((w, i) => make("left:" + (240 + i * 162) + "px;top:600px;width:146px;height:130px;border-radius:14px;background:var(--surface);color:var(--text);font:600 54px var(--font-body);display:flex;align-items:center;justify-content:center;border:4px solid var(--graphite)", String(w)));
+    const code = p.code.map((line, i) => make("left:520px;top:" + (790 + i * 62) + "px;width:880px;height:54px;padding:6px 20px;font:34px monospace;color:var(--text);border-radius:8px", line));
+    return { title, book, page, cells, code };
+  },
+  render(ctx, s) {
+    const t = ctx.p;
+    const after = (name, span) => ctx.seg(ctx.mark(name), ctx.mark(name) + (span || 0.012));
+    s.title.style.opacity = String(after("zoom", 0.03));
+    s.title.style.transform = "scale(" + (1 + 0.06 * after("zoom", 0.03)) + ")";
+    const fall = ctx.seg(ctx.mark("scene"), ctx.mark("book"));
+    s.book.style.opacity = s.page.style.opacity = t < ctx.mark("mid") ? String(fall > 0 ? 1 : 0) : "0";
+    s.book.style.transform = s.page.style.translate = "";
+    s.book.style.top = 260 - 300 * (1 - fall) + "px";
+    s.page.style.top = 276 - 300 * (1 - fall) + "px";
+    let turn = 1;
+    for (const f of ["flip1", "flip2", "flip3", "flip4"]) if (t >= ctx.mark(f) && t < ctx.mark(f) + 0.02) turn = Math.abs(1 - 2 * after(f, 0.02));
+    const wobble = t >= ctx.mark("rattle") && t < ctx.mark("rattle") + 0.025 ? Math.sin(t * 2600) * 4 : 0;
+    s.page.style.transform = "scaleX(" + turn + ") rotate(" + wobble + "deg)";
+    s.cells.forEach((cell, i) => {
+      cell.style.opacity = String(t >= ctx.mark("mid") - 0.02 ? 1 : 0);
+      if (t >= ctx.mark("discard") && i < 5) cell.style.opacity = String(1 - 0.75 * after("discard"));
+      cell.style.borderColor = i === 4 && t >= ctx.mark("mid") && t < ctx.mark("discard") ? "var(--accent)" : "var(--graphite)";
+      if (i === 6 && t >= ctx.mark("found")) cell.style.borderColor = "var(--success)";
+      let step = -1;
+      ["halve1", "halve2", "halve3", "halve4"].forEach((h, k) => { if (t >= ctx.mark(h)) step = k; });
+      if (step >= 0 && t < ctx.mark("impact")) cell.style.opacity = String(i >= 4 - [4, 2, 1, 0][step] && i <= 4 + [4, 2, 1, 0][step] ? 1 : 0.2);
+    });
+    const typed = after("typing", 0.03);
+    s.code.forEach((line, i) => {
+      line.style.opacity = String(t >= ctx.mark("typing") ? (typed * 4 > i ? 1 : 0) : 0);
+      const name = "line" + (i + 1);
+      const next = i < 3 ? ctx.mark("line" + (i + 2)) : 1;
+      line.style.background = t >= ctx.mark(name) && t < next ? "var(--graphite)" : "transparent";
+    });
+  }
+});
+</script>
+</body>
+</html>

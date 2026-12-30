@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 220">
+  <!-- Placeholder mascot: a plain robot. Put your own picture here; layer names are read by motion-sdk/src/mascot.ts. -->
+  <g data-layer="tail" data-pivot="142 170">
+    <path d="M142 170 q30 0 30 -28" fill="none" stroke="#71717A" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="172" cy="140" r="9" fill="#3B82F6"/>
+  </g>
+  <rect x="56" y="132" width="88" height="72" rx="20" fill="#27272A" stroke="#D4D4D8" stroke-width="4"/>
+  <circle cx="100" cy="168" r="11" fill="#3B82F6"/>
+  <g data-layer="paw" data-pivot="54 150">
+    <path d="M54 150 q-26 8 -26 34" fill="none" stroke="#D4D4D8" stroke-width="12" stroke-linecap="round"/>
+  </g>
+  <g data-layer="head" data-pivot="100 126">
+    <path d="M100 34 V18" stroke="#D4D4D8" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="100" cy="16" r="8" fill="#3B82F6"/>
+    <rect x="44" y="34" width="112" height="92" rx="28" fill="#18181B" stroke="#D4D4D8" stroke-width="4"/>
+    <g data-layer="eyes-open" fill="#FAFAFA">
+      <circle cx="76" cy="74" r="10"/>
+      <circle cx="124" cy="74" r="10"/>
+    </g>
+    <g data-layer="eyes-closed" display="none" stroke="#FAFAFA" stroke-width="5" stroke-linecap="round">
+      <path d="M66 75 H86 M114 75 H134"/>
+    </g>
+    <path data-layer="mouth-closed" d="M82 101 q18 12 36 0" fill="none" stroke="#FAFAFA" stroke-width="5" stroke-linecap="round"/>
+    <ellipse data-layer="mouth-open" display="none" cx="100" cy="104" rx="14" ry="10" fill="#FAFAFA"/>
+  </g>
+</svg>
